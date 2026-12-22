@@ -1,129 +1,156 @@
 
-import { createContext, useState } from "react"
-import axios from "axios"
+import { createContext, useState } from "react";
+import api from "../../api.js";
 
-export const postContext = createContext()
+export const postContext = createContext();
 
 export const PostProvider = ({ children }) => {
 
-  const [post, setPost] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [feed, setFeed] = useState([])
+    const [post, setPost] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [feed, setFeed] = useState([]);
 
-  const api = axios.create({
-    baseURL: "http://localhost:5000",
-    withCredentials: true,
-  })
+    // Get Feed
+    const getFeed = async () => {
+        try {
+            setLoading(true);
 
-  // Get Feed
-  const getFeed = async () => {
-    try {
-      setLoading(true)
+            const response = await api.get("/posts/feed");
 
-      const response = await api.get('/api/v1/posts/feed')
+            const posts = response.data.data.posts;
 
-      setFeed(response.data.posts)
+            setFeed(posts);
 
-    } catch (error) {
-      console.error('Error fetching feed:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+            return posts;
 
-  // Create Post
-  const createPost = async (imageFile, caption) => {
-    try {
-      setLoading(true)
+        } catch (error) {
+            console.error(
+                "Error fetching feed:",
+                error.response?.data || error.message
+            );
 
-      const formData = new FormData()
-      formData.append('image', imageFile)
-      formData.append('caption', caption)
+            throw error;
 
-      const response = await api.post(
-        '/api/v1/posts/create',
-        formData
-      )
+        } finally {
+            setLoading(false);
+        }
+    };
 
-      const newPost = response.data.post
+    // Create Post
+    const createPost = async (imageFile, caption) => {
+        try {
+            setLoading(true);
 
-      setFeed(prev => [newPost, ...prev])
+            const formData = new FormData();
 
-      return newPost
+            formData.append("image", imageFile);
+            formData.append("caption", caption);
 
-    } catch (error) {
-      console.error(
-        'Error creating post:',
-        error.response?.data || error.message
-      )
-      return null
+            const response = await api.post(
+                "/posts/create",
+                formData
+            );
+    console.log(response)
+            const newPost = response.data.data.post;
 
-    } finally {
-      setLoading(false)
-    }
-  }
+            setFeed(prev => [newPost, ...prev]);
 
+            return newPost;
 
-  // Like Post
-  const likePost = async (postId) => {
-    try {
-      setLoading(true)
-      const response = await api.post(
-        `/api/v1/posts/like/${postId}`
-      )
+        } catch (error) {
+            console.error(
+                "Error creating post:",
+                error.response?.data || error.message
+            );
 
-      await getFeed()
+            throw error;
 
-      return response.data
-    } catch (error) {
-      console.error(
-        "Error liking post:",
-        error.response?.data || error.message
-      )
-      return null
-    }finally {
-      setLoading(false)
-    }
-  }
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  // Unlike Post
-  const unLikePost = async (postId) => {
-    try {
-      setLoading(true)
-      const response = await api.post(
-        `/api/v1/posts/unlike/${postId}`
-      )
+    // Like Post
+    const likePost = async (postId) => {
+        try {
+            const response = await api.post(
+                `/posts/${postId}/like`
+            );
 
-      await getFeed()
+            setFeed(prev =>
+                prev.map(post =>
+                    post._id === postId
+                        ? {
+                            ...post,
+                            isLiked: true,
+                            likesCount: (post.likesCount || 0) + 1
+                        }
+                        : post
+                )
+            );
 
-      return response.data
-    } catch (error) {
-      console.error(
-        "Error unliking post:",
-        error.response?.data || error.message
-      )
-      return null
-    }finally {
-      setLoading(false)
-    }
-  }
+            return response.data;
 
+        } catch (error) {
+            console.error(
+                "Error liking post:",
+                error.response?.data || error.message
+            );
 
-  return (
-    <postContext.Provider
-      value={{
-        post,
-        setPost,
-        loading,
-        setLoading,
-        feed,
-        setFeed,
-        getFeed,
-        createPost,
-        likePost,unLikePost
-      }}
-    >
-      {children}
-    </postContext.Provider>
-  )
-}
+            throw error;
+        }
+    };
+
+    // Unlike Post
+    const unLikePost = async (postId) => {
+        try {
+            const response = await api.delete(
+                `/posts/${postId}/like`
+            );
+
+            setFeed(prev =>
+                prev.map(post =>
+                    post._id === postId
+                        ? {
+                            ...post,
+                            isLiked: false,
+                            likesCount: Math.max(
+                                0,
+                                (post.likesCount || 0) - 1
+                            )
+                        }
+                        : post
+                )
+            );
+
+            return response.data;
+
+        } catch (error) {
+            console.error(
+                "Error unliking post:",
+                error.response?.data || error.message
+            );
+
+            throw error;
+        }
+    };
+
+    return (
+        <postContext.Provider
+            value={{
+                post,
+                setPost,
+                loading,
+                setLoading,
+                feed,
+                setFeed,
+                getFeed,
+                createPost,
+                likePost,
+                unLikePost
+            }}
+        >
+            {children}
+        </postContext.Provider>
+    );
+};

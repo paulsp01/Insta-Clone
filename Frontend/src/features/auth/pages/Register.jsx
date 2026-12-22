@@ -1,131 +1,126 @@
-import React, { useState,useContext } from "react"
-import { Link } from "react-router-dom";
-import axios from "axios"
+
+import React, { useState, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import { AuthContext } from "../context/auth.context.jsx";
-import { useNavigate } from "react-router-dom";
 
 const Register = () => {
-const { user, register, loading } = useContext(AuthContext);
-const navigation = useNavigate();
+  const { user, register, loading } = useContext(AuthContext);
+  const navigation = useNavigate();
+
   const [userInfo, setUserInfo] = useState({
-    fullname:"",
-    username:"",
-    email:"",
-    password:""
-  })
-  const handleSubmit =async (e) => {
+    fullname: "",
+    username: "",
+    email: "",
+    password: "",
+  });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-   try {
-    const data= await register(userInfo)
-    console.log(data.user)
-    navigation("/login")
-   } catch (error) {
-       console.log(error.response?.data?.message);
-   }
+    try {
+      const data = await register(userInfo);
+     
+      navigation("/login");
+    } catch (error) {
+      console.log(error.response?.data?.message);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#09090b] flex items-center justify-center px-4">
 
       <div className="w-full max-w-[350px]">
 
         {/* Register Card */}
-        <div className="bg-white border border-gray-300 px-10 py-8">
+        <div className="bg-[#141417] border border-[#27272a] px-10 py-8 rounded-xl shadow-2xl">
 
           <h1
-            className="text-center text-4xl font-semibold mb-5"
+            className="text-center text-4xl font-semibold mb-5 text-white"
             style={{ fontFamily: "cursive" }}
           >
             Instagram
           </h1>
 
-          <p className="text-center text-gray-500 font-semibold text-base mb-5">
+          <p className="text-center text-[#a1a1aa] font-semibold text-base mb-5">
             Sign up to see photos and videos from your friends.
           </p>
 
-          <button
-            type="button"
-            className="w-full bg-[#0095f6] text-white rounded-lg py-2 font-semibold text-sm flex justify-center items-center gap-2"
-          >
-            <span className="font-bold text-lg">f</span>
-            Log in with Facebook
-          </button>
+          
 
          
-          <div className="flex items-center gap-4 my-5">
-            <div className="flex-1 h-px bg-gray-300"></div>
-            <span className="text-xs font-semibold text-gray-500">OR</span>
-            <div className="flex-1 h-px bg-gray-300"></div>
-          </div>
-
-          <form onSubmit={handleSubmit}  className="flex flex-col gap-2">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-2">
 
             <input
               type="email"
               name="email"
               placeholder="Email"
               onChange={(e) =>
-     setUserInfo({
-      ...userInfo,
-      email: e.target.value
-    })}
+                setUserInfo({
+                  ...userInfo,
+                  email: e.target.value,
+                })
+              }
               required
-              className="w-full bg-[#fafafa] border border-gray-300 rounded-sm px-2 py-3 text-xs outline-none focus:border-gray-400"
+              className="w-full bg-[#1c1c21] text-white placeholder:text-[#71717a] border border-[#35353b] rounded-md px-3 py-3 text-xs outline-none focus:border-[#6366f1] focus:ring-1 focus:ring-[#6366f1] transition-all"
             />
 
             <input
               type="text"
               name="fullName"
               placeholder="Full Name"
-               onChange={(e) =>
-     setUserInfo({
-      ...userInfo,
-      fullname: e.target.value
-    })}
+              onChange={(e) =>
+                setUserInfo({
+                  ...userInfo,
+                  fullname: e.target.value,
+                })
+              }
               required
-              className="w-full bg-[#fafafa] border border-gray-300 rounded-sm px-2 py-3 text-xs outline-none focus:border-gray-400"
+              className="w-full bg-[#1c1c21] text-white placeholder:text-[#71717a] border border-[#35353b] rounded-md px-3 py-3 text-xs outline-none focus:border-[#6366f1] focus:ring-1 focus:ring-[#6366f1] transition-all"
             />
 
             <input
               type="text"
               name="username"
               placeholder="Username"
-               onChange={(e) =>
-     setUserInfo({
-      ...userInfo,
-      username: e.target.value
-    })}
+              onChange={(e) =>
+                setUserInfo({
+                  ...userInfo,
+                  username: e.target.value,
+                })
+              }
               required
-              className="w-full bg-[#fafafa] border border-gray-300 rounded-sm px-2 py-3 text-xs outline-none focus:border-gray-400"
+              className="w-full bg-[#1c1c21] text-white placeholder:text-[#71717a] border border-[#35353b] rounded-md px-3 py-3 text-xs outline-none focus:border-[#6366f1] focus:ring-1 focus:ring-[#6366f1] transition-all"
             />
 
             <input
               type="password"
               name="password"
               placeholder="Password"
-               onChange={(e) =>
-     setUserInfo({
-      ...userInfo,
-      password: e.target.value
-    })}
+              onChange={(e) =>
+                setUserInfo({
+                  ...userInfo,
+                  password: e.target.value,
+                })
+              }
               required
-              className="w-full bg-[#fafafa] border border-gray-300 rounded-sm px-2 py-3 text-xs outline-none focus:border-gray-400"
+              className="w-full bg-[#1c1c21] text-white placeholder:text-[#71717a] border border-[#35353b] rounded-md px-3 py-3 text-xs outline-none focus:border-[#6366f1] focus:ring-1 focus:ring-[#6366f1] transition-all"
             />
 
-            <p className="text-center text-xs text-gray-500 leading-5 my-2">
+            <p className="text-center text-xs text-[#a1a1aa] leading-5 my-2">
               People who use our service may have uploaded your contact information to Instagram.
-              <span className="text-[#00376b]"> Learn More</span>
+              <span className="text-[#60a5fa] cursor-pointer"> Learn More</span>
             </p>
 
-            <p className="text-center text-xs text-gray-500 leading-5 mb-2">
+            <p className="text-center text-xs text-[#a1a1aa] leading-5 mb-2">
               By signing up, you agree to our Terms, Privacy Policy and Cookies Policy.
             </p>
 
             <button
               type="submit"
-              className="bg-[#0095f6] hover:bg-[#1877f2] text-white font-semibold rounded-lg py-2 text-sm"
+              disabled={loading}
+              className="bg-gradient-to-r from-[#8200db] to-[#ad46ff] hover:from-[#1d4ed8] hover:to-[#ad46ff]disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg py-2.5 text-sm transition-all shadow-lg shadow-blue-950/30"
             >
-              Sign up
+              {loading ? "Signing up..." : "Sign up"}
             </button>
 
           </form>
@@ -133,17 +128,17 @@ const navigation = useNavigate();
         </div>
 
         {/* Login Link */}
-        <div className="bg-white border border-gray-300 mt-3 py-5 text-center text-sm">
+        <div className="bg-[#141417] border border-[#27272a] mt-3 py-5 text-center text-sm rounded-xl text-[#a1a1aa]">
           Have an account?{" "}
           <Link
             to="/login"
-            className="text-[#0095f6] font-semibold"
+            className="text-[#60a5fa] font-semibold hover:text-[#93c5fd] transition-colors"
           >
             Log in
           </Link>
         </div>
 
-        <p className="text-center text-xs text-gray-400 mt-8">
+        <p className="text-center text-xs text-[#52525b] mt-8">
           © 2026 Instagram Clone
         </p>
 

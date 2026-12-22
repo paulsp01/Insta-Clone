@@ -1,76 +1,91 @@
 
-import React, { useState, useContext, useRef } from 'react'
-import { ImagePlus } from 'lucide-react'
-import { postContext } from '../context/post.context.jsx'
-import { useNavigate } from 'react-router-dom'
+import React, { useState, useContext, useRef } from "react";
+import { ArrowLeft, ImagePlus } from "lucide-react";
+import { postContext } from "../context/post.context.jsx";
+import { useNavigate } from "react-router-dom";
 
 const CreatePost = () => {
-const navigate = useNavigate()
-  const { createPost, loading } = useContext(postContext)
+  const navigate = useNavigate();
 
-  const [caption, setCaption] = useState('')
-  const [image, setImage] = useState(null)
+  const { createPost, loading } = useContext(postContext);
 
-  const postImageInputRef = useRef(null)
+  const [caption, setCaption] = useState("");
+  const [image, setImage] = useState(null);
+
+  const postImageInputRef = useRef(null);
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (!image) {
-      alert('Please select an image')
-      return
+      alert("Please select an image");
+      return;
     }
 
-    const result = await createPost(image, caption)
+    const result = await createPost(image, caption);
 
     if (result) {
-      navigate('/feed')
-      setImage(null)
-      setCaption('')
-      postImageInputRef.current.value = ''
-      alert('Post created successfully!')
+      navigate("/feed");
+      setImage(null);
+      setCaption("");
+      postImageInputRef.current.value = "";
+      alert("Post created successfully!");
     }
-  }
-
-  
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex justify-center items-center p-4">
+    <div className="min-h-screen bg-[#09090b] flex justify-center items-center p-4">
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white w-full max-w-md p-6 rounded-xl shadow"
+        className="bg-[#141417] border border-[#27272a] text-white w-full max-w-md p-6 rounded-xl shadow-xl"
       >
 
-        <h2 className="text-xl font-semibold mb-6">
-          Create New Post
-        </h2>
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-8">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="p-2 rounded-lg text-[#e4e4e7] hover:bg-[#1c1c21] transition"
+          >
+            <ArrowLeft size={22} />
+          </button>
 
-        <label className="block text-sm font-medium mb-2">
+          <h2 className="text-xl font-semibold text-white">
+            Create New Post
+          </h2>
+        </div>
+
+        {/* Select Image */}
+        <label className="block text-sm font-medium text-[#e4e4e7] mb-2">
           Select Image
         </label>
 
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center mb-5">
+        <div className="border-2 border-dashed border-[#35353b] rounded-lg p-6 text-center mb-5 bg-[#1c1c21]">
 
-          <ImagePlus className="mx-auto mb-3 text-gray-400" size={35} />
+          <ImagePlus
+            className="mx-auto mb-3 text-[#a1a1aa]"
+            size={35}
+          />
 
           <input
             ref={postImageInputRef}
             type="file"
             accept="image/*"
             onChange={(e) => setImage(e.target.files[0])}
-            className="w-full text-sm"
+            className="w-full text-sm text-[#a1a1aa] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-[#27272a] file:text-white hover:file:bg-[#35353b] file:cursor-pointer"
           />
 
           {image && (
-            <p className="text-sm text-green-600 mt-3">
+            <p className="text-sm text-green-400 mt-3">
               {image.name}
             </p>
           )}
 
         </div>
 
-        <label className="block text-sm font-medium mb-2">
+        {/* Caption */}
+        <label className="block text-sm font-medium text-[#e4e4e7] mb-2">
           Caption
         </label>
 
@@ -79,21 +94,21 @@ const navigate = useNavigate()
           onChange={(e) => setCaption(e.target.value)}
           placeholder="Write a caption..."
           rows={4}
-          className="w-full border border-gray-300 rounded-lg p-3 outline-none focus:border-blue-500 mb-5 resize-none"
+          className="w-full bg-[#1c1c21] border border-[#35353b] text-white placeholder:text-[#71717a] rounded-lg p-3 outline-none focus:border-[#6366f1] focus:ring-1 focus:ring-[#6366f1] mb-5 resize-none transition"
         />
 
+        {/* Submit Button */}
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 disabled:opacity-50"
+          className="w-full bg-gradient-to-r from-[#8200db] to-[#ad46ff] text-white font-semibold py-3 rounded-lg hover:from-[#1d4ed8] hover:to-[#ad46ff]disabled:opacity-50 disabled:cursor-not-allowed transition"
         >
-          {loading ? 'Sharing...' : 'Share Post'}
+          {loading ? "Sharing..." : "Share Post"}
         </button>
 
       </form>
-
     </div>
-  )
-}
+  );
+};
 
-export default CreatePost
+export default CreatePost;
