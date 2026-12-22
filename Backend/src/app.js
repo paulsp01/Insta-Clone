@@ -29,14 +29,15 @@ const __dirname = path.dirname(__filename)
 app.use(express.static(path.join(__dirname, "dist")))
 
 app.use(cookieParser())
-app.use(cors(
-    {
-        credentials:true,
-        origin:"http://localhost:5173"
-    }
-
-))
-
+app.use(cors({
+    origin: [
+        "http://localhost:5173",
+        "https://myinstaclone.vercel.app"
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 connectToDB()
 
