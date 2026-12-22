@@ -4,7 +4,7 @@ import React, { useContext, useEffect, useState } from 'react'
 import { CommentContext } from '../context/comment.context.jsx'
 import CommentItem from './CommentItem.jsx'
 import CommentInput from './CommentInput.jsx'
-import EditCommentInput from './EditCommentInput.jsx'
+import EditCommentInput from './EditcommentInput.jsx'
 
 const CommentSection = ({ postId, currentUser }) => {
 
