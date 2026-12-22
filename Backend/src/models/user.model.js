@@ -26,7 +26,26 @@ const userSchema=new mongoose.Schema({
       profileImage:{
         type:String,
         default:"https://res.cloudinary.com/j9gyeuac/image/upload/v1794681423/user.png"
-      }
+      },
+      refreshToken:{
+        type:String,
+        select: false,
+      },
+      forgotPasswordToken:{
+        type:String,
+        select:false
+      },
+      forgotPasswordExpiry:{
+        type:Date,
+        select:false
+      },
+      passwordChangedAt: {
+    type: Date
+},
+      isPrivate: {
+    type: Boolean,
+    default: false
+}
       
 
 })

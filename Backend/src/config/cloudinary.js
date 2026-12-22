@@ -18,17 +18,22 @@ cloudinary.config({
     api_secret: CLOUDINARY_API_SECRET?.trim()
 })
 
-export const uploadImage = (filePath) => {
-    if (!CLOUDINARY_CLOUD_NAME?.trim() || !CLOUDINARY_API_KEY?.trim() || !CLOUDINARY_API_SECRET?.trim()) {
-        throw new Error("Cloudinary credentials are missing. Check CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in .env.")
+
+export const uploadImage = (filePath, folder = "swar/posts") => {
+    if (
+        !CLOUDINARY_CLOUD_NAME?.trim() ||
+        !CLOUDINARY_API_KEY?.trim() ||
+        !CLOUDINARY_API_SECRET?.trim()
+    ) {
+        throw new Error("Cloudinary credentials are missing");
     }
 
-    const absolutePath = path.resolve(filePath)
+    const absolutePath = path.resolve(filePath);
 
     return cloudinary.uploader.upload(absolutePath, {
-        folder: "swar/posts",
+        folder,
         resource_type: "image"
-    })
-}
+    });
+};
 
 export default cloudinary

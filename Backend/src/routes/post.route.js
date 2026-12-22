@@ -1,17 +1,69 @@
 
-import express from "express"
-import upload from "../middleware/multer.js"
-import { authenticate } from "../middleware/auth.middleware.js" 
-import { createPost,getPostController,getPostDetails, likePostController,unLikePostController,getFeedController} from "../controllers/post.controller.js"
+import express from "express";
+import upload from "../middleware/multer.js";
 
-const postRouter = express.Router()
+import { authenticate } from "../middleware/auth.middleware.js";
 
-postRouter.post("/create",authenticate, upload.single("image"),createPost
-)
+import {
+    checkPostPrivacy,
+    checkProfilePrivacy
+} from "../middleware/privacy.middleware.js";
 
-postRouter.get("/",authenticate,  getPostController)
-postRouter.get("/details/:postId",authenticate,  getPostDetails)
-postRouter.post("/like/:postId",authenticate,  likePostController)
-postRouter.post("/unlike/:postId",authenticate,  unLikePostController)
-postRouter.get("/feed",authenticate,  getFeedController)
-export {postRouter}
+import {
+    createPost,
+    deletePost,
+    editPost,
+    getExplorePosts,
+    getFeedController,
+    getPostDetails,
+    getUserPosts,
+    likePostController,
+    unLikePostController
+} from "../controllers/post.controller.js";
+
+const postRouter = express.Router();
+
+postRouter.get("/feed", authenticate, getFeedController);
+
+postRouter.get("/explore", authenticate, getExplorePosts);
+
+postRouter.get(
+    "/user/:userId",
+    authenticate,
+    checkProfilePrivacy,
+    getUserPosts
+);
+
+postRouter.get(
+    "/:postId",
+    authenticate,
+    checkPostPrivacy,
+    getPostDetails
+);
+
+postRouter.post(
+    "/create",
+    authenticate,
+    upload.single("image"),
+    createPost
+);
+
+postRouter.post(
+    "/:postId/like",
+    authenticate,
+    checkPostPrivacy,
+    likePostController
+);
+
+postRouter.delete(
+    "/:postId/like",
+    authenticate,
+    checkPostPrivacy,
+    unLikePostController
+);
+
+postRouter.patch("/:postId", authenticate, editPost);
+
+postRouter.delete("/:postId", authenticate, deletePost);
+
+export { postRouter };

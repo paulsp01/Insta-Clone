@@ -1,68 +1,202 @@
-import { followModel } from "../models/follow.model.js";
+import userModel from "../models/user.model.js"
+import { ApiError } from "../utils/apiError.js"
+import { ApiResponse } from "../utils/apiResponse.js"
+import { asyncHandler } from "../utils/asyncHandler.js"
+import { uploadImage } from "../config/cloudinary.js";
+import fs from "node:fs/promises";
 
 
-export const followController=async (req,res)=>{
-try {
-    const followerusername=req.user.username
-const followeeusername=req.params.username
 
-const isFolloweeExist=await followModel.findOne({
-  username:followeeusername
+export const searchUsers = asyncHandler(async (req, res) => {
+    const query = req.query.query?.trim()
+   
+    if (!query) {
+        throw new ApiError(400, "Search query is required")
+    }
+
+    const users = await userModel.find({
+        $or: [
+            { username: { $regex: query, $options: "i" } },
+            { fullname: { $regex: query, $options: "i" } }
+        ]
+    })
+        .select("username fullname profileImage bio")
+        .limit(20)
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            message: "Users fetched successfully",
+            users
+        }, "Users fetched successfully")
+    )
 })
 
-if(!isFolloweeExist){
-    return res.status(409).json({message:`user with this username does not exist `})
-}
+export const getProfileById = asyncHandler(async (req, res) => {
+    //url er id dia user find korbo
+    //user fetch kore debo
+    const user = await userModel.findById(req.params.id)
+        .select("-password")
 
-const isAlreadyFollowing=await followModel.findOne({
-    follower:followerusername,
-    followee:followeeusername
+    if (!user) {
+        throw new ApiError(404, "User not found")
+    }
+
+    return res.status(200).json(
+        new ApiResponse(200, {
+            message: "User fetched successfully",
+            user
+        }, "User fetched successfully")
+    )
 })
 
-if(isAlreadyFollowing){
-    return res.status(409).json({message:`ÿou are already following ${followeeusername} `,follow:isAlreadyFollowing})
-}
+export const getCurrentUser = asyncHandler(async (req, res) => {
+    //authmiddleware the current user id dia user find korbo 
+    //user fetch
+    const user = await userModel.findById(req.user._id)
+        .select("-password")
 
-if(followerusername===followeeusername){
-    return res.status(403).json({message:"you can not following yourself"})
-}
-const followRecord=await followModel.create({
-    follower:followerusername,
-    followee:followeeusername
-})
+    if (!user) {
+        throw new ApiError(404, "User not found")
+    }
 
-
-res.status(201).json({message:`you are now following ${followeeusername}`,follow:followRecord})
-} catch (error) {
-     return res.status(500).json({message:"Internal server error"})
-}
-}
-
-
-
-export const unfollowUser=async (req,res)=>{
-try {
-      const followerusername=req.user.username
-     const followeeusername=req.params.username
-
-
-   const isUserFollowing=await followModel.findOne({
-    follower:followerusername,
-    followee:followeeusername
+    return res.status(200).json(
+        new ApiResponse(200, {
+            message: "Current user fetched successfully",
+            user
+        }, "Current user fetched successfully")
+    )
 })
 
 
-if(!isUserFollowing){
-    return res.status(200).json({message:`you are not following user ${followeeusername}`})
-}
+export const updateProfile = asyncHandler(async (req, res) => {
+//body theke data nebo
 
-await followModel.findByIdAndDelete(isUserFollowing._id)
-return res.status(200).json({message:`you have unfolloed ${followeeusername}`})
+    const { fullname, username, bio } = req.body;
+
+    //Je field-gulo update hobe segulo ekhane store korbo
+    const updateData = {};
+
+
+    if (fullname !== undefined) {
+        if (!fullname.trim()) {
+            throw new ApiError(400, "Full name cannot be empty");
+        }
+
+        updateData.fullname = fullname.trim();
+    }
+
+    if (username !== undefined) {
+
+        const cleanUsername = username.trim();
+
+        if (!cleanUsername) {
+            throw new ApiError(400, "Username cannot be empty");
+        }
+
+        const existingUser = await userModel.findOne({
+            username: cleanUsername,
+            _id: { $ne: req.user._id }
+        });
+
+        if (existingUser) {
+            throw new ApiError(409, "Username already exists");
+        }
+
+        updateData.username = cleanUsername;
+    }
+
+   
+    if (bio !== undefined) {
+        if (bio.length > 150) {
+            throw new ApiError(400, "Bio cannot exceed 150 characters");
+        }
+
+        updateData.bio = bio.trim();
+    }
+
+  
+ 
+   
+    if (req.file) {
+        try {
+            const image = await uploadImage(
+                req.file.path,
+                "swar/profile-images"
+            );
+
+            updateData.profileImage = image.secure_url;
+
+        } finally {
+            await fs.rm(req.file.path, { force: true });
+        }
+    }
+
+    // Database e logged-in user er profile update korbo
+    const user = await userModel.findByIdAndUpdate(
+        req.user._id,
+        { $set: updateData },
+        { new: true, runValidators: true }
+    ).select("-password -refreshToken");
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { user },
+            "Profile updated successfully"
+        )
+    );
+});
 
 
 
+export const updatePrivacy = asyncHandler(async (req, res) => {
+
+    const { isPrivate } = req.body;
+
+  
+    if (typeof isPrivate !== "boolean") {
+        throw new ApiError(
+            400,
+            "isPrivate must be a boolean value"
+        );
+    }
+
+   
+    const user = await userModel.findByIdAndUpdate(
+        req.user._id,
+        {
+            $set: { isPrivate }
+        },
+        {
+            new: true,
+            runValidators: true
+        }
+    ).select("-password -refreshToken");
+
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+//Account public korle pending follow requests
+    // automatically accept kore debo
     
-} catch (error) {
-     return res.status(500).json({message:"Internal server error"})
-}
-}
+    if (!isPrivate) {
+        // Current user-ke jara follow request pathiyeche ebong jader request pending ache
+        await followModel.updateMany(
+            { followee: user.username, status: "pending" },
+            { $set: { status: "accepted" } }
+        );
+    }
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { user },
+            "Privacy settings updated successfully"
+        )
+    );
+
+});
