@@ -10,6 +10,14 @@ import { generateAuthToken, generatePasswordResetToken, hashPasswordResetToken }
 import { comparePassword, hashPassword } from "../utils/password.js"
 import { sendPasswordResetEmail } from "../config/nodemailer.js"
 
+const isProduction = process.env.NODE_ENV === "production" || process.env.RENDER === "true"
+
+const authCookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/"
+}
 
 export const register=asyncHandler(async (req,res)=>{
     // 1.body theke sab data collect korlam
@@ -60,10 +68,7 @@ const token = generateAuthToken(user._id);
 
 
   const option={
-   httpOnly: true,
-   secure: process.env.NODE_ENV === "production",
-   sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-   path: "/",
+   ...authCookieOptions,
     maxAge: 30 * 24 * 60 * 60 * 1000
  }
  
@@ -135,10 +140,7 @@ const {password}=req.body
     }
 
   const option={
-   httpOnly: true,
-   secure: process.env.NODE_ENV === "production",
-   sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-   path: "/",
+   ...authCookieOptions,
    maxAge: 30 * 24 * 60 * 60 * 1000
  }
 
@@ -164,13 +166,7 @@ export const logout =asyncHandler(async (req, res) => {
             refreshToken:undefined,
         }
     },{returnDocument:'after'})
-     res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        path: "/",
-         
-    });
+     res.clearCookie("token", authCookieOptions);
     return res.status(200).json(new ApiResponse(
         200,
         null,
@@ -286,12 +282,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
     await user.save({ validateBeforeSave: false });
 
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        path: "/"
-    });
+    res.clearCookie("token", authCookieOptions);
 
      
 
@@ -354,12 +345,7 @@ export const updatePassword = asyncHandler(async (req, res) => {
 await user.save({ validateBeforeSave: false });
 
    
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        path: "/"
-    })
+    res.clearCookie("token", authCookieOptions)
 
     return res.status(200).json(
         new ApiResponse(
