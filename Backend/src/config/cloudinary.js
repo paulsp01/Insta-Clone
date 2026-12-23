@@ -2,6 +2,7 @@ import { v2 as cloudinary } from "cloudinary"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import dotenv from "dotenv"
+import fs from "node:fs";
 
 const envPath = fileURLToPath(new URL("../../.env", import.meta.url))
 dotenv.config({ path: envPath })
@@ -27,8 +28,11 @@ export const uploadImage = (filePath, folder = "swar/posts") => {
     ) {
         throw new Error("Cloudinary credentials are missing");
     }
+        console.log("File path:", filePath);
+
 
     const absolutePath = path.resolve(filePath);
+     console.log("File exists:", fs.existsSync(absolutePath));
 
     return cloudinary.uploader.upload(absolutePath, {
         folder,
