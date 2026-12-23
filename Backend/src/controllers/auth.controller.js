@@ -1,7 +1,7 @@
 import userModel from "../models/user.model.js"
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
-import crypto from "crypto"
+import crypto from "node:crypto";
 
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/apiError.js";
