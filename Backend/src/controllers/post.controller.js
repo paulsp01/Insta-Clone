@@ -11,30 +11,37 @@ import { commentModel } from "../models/comment.model.js"
 import savedPostModel from "../models/savedPost.model.js";
 import notificationModel from "../models/notification.model.js"
 export const createPost = asyncHandler(async (req, res) => {
-    const file = req.file
+    const file = req.file;
+
     if (!file) {
-        throw new ApiError(400, "Image is required")
+        throw new ApiError(400, "Image is required");
     }
 
     try {
-        const image = await uploadImage(file.path)
+        console.log("STEP 1: File received", file.path);
+
+        const image = await uploadImage(file.path);
+        console.log("STEP 2: Cloudinary upload successful");
+
         const post = await postModel.create({
             caption: req.body.caption,
             user: req.user._id,
             image: image.secure_url
-        })
+        });
+
+        console.log("STEP 3: Post saved successfully");
 
         return res.status(201).json(
             new ApiResponse(201, {
                 message: "Post created successfully",
                 post
             }, "Post created successfully")
-        )
-    } finally {
-        await fs.rm(file.path, { force: true })
-    }
-})
+        );
 
+    } finally {
+        await fs.rm(file.path, { force: true });
+    }
+});
 export const getPostController = asyncHandler(async (req, res) => {
     const posts = await postModel.find()
         .populate("user", "username profileImage")
