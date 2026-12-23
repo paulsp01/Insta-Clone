@@ -43,11 +43,29 @@ postRouter.get(
 
 postRouter.post(
     "/create",
+
+    (req, res, next) => {
+        console.log("STEP 1: Request received");
+        next();
+    },
+
     authenticate,
+
+    (req, res, next) => {
+        console.log("STEP 2: Authentication successful");
+        next();
+    },
+
     upload.single("image"),
+
+    (req, res, next) => {
+        console.log("STEP 3: Multer successful");
+        console.log("FILE:", req.file);
+        next();
+    },
+
     createPost
 );
-
 postRouter.post(
     "/:postId/like",
     authenticate,
