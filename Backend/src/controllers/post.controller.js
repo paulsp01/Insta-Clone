@@ -11,6 +11,7 @@ import { commentModel } from "../models/comment.model.js"
 import savedPostModel from "../models/savedPost.model.js";
 import notificationModel from "../models/notification.model.js"
 export const createPost = asyncHandler(async (req, res) => {
+      console.log("CREATE POST CONTROLLER HIT");
     const file = req.file;
 
     if (!file) {
