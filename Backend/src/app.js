@@ -39,7 +39,7 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
-connectToDB()
+
 
 
 app.use('/api/v1/auth',authRouter)
