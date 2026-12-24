@@ -83,7 +83,7 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={loading}
-            className="bg-gradient-to-r from-[#8200db] to-[#ad46ff] hover:from-[#1d4ed8] hover:to-[#ad46ff]text-white font-semibold rounded-lg py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-blue-950/30"
+            className="bg-gradient-to-r from-[#8200db] to-[#ad46ff] hover:from-[#1d4ed8] hover:to-[#ad46ff] text-white font-semibold rounded-lg py-2.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-blue-950/30"
           >
             {loading ? "Updating..." : "Reset Password"}
           </button>
