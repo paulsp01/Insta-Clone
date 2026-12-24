@@ -72,7 +72,7 @@ const FollowRequests = () => {
 
     if (fetchLoading) {
         return (
-            <p className="text-sm  text-[#a8a8b0] text-center py-5">
+            <p className="text-sm bg-[#141417] text-[#e5e5e8] text-center py-5">
                 Loading requests...
             </p>
         )
