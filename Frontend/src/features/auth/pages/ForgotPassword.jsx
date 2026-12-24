@@ -26,7 +26,7 @@ const ForgotPassword = () => {
 
         } catch (error) {
             setError(
-                error.response?.data?.message ||
+                error.response?.data?.errors?.[0]|| error.response?.data?.message ||
                 "Something went wrong."
             );
         }

@@ -25,7 +25,7 @@ const Login = () => {
     } catch (error) {
       setError(
         
-        error.response?.data?.message ||
+         error.response?.data?.errors?.[0]|| err.response?.data?.message ||
         "Something went wrong. Please try again."
       );
     }

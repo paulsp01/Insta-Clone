@@ -26,13 +26,10 @@ const Register = () => {
      
       navigation("/login");
     } catch (error) {
-       console.log("Full error:", error);
-        console.log("Response:", error.response);
-        console.log("Response data:", error.response?.data);
-        console.log("Message:", error.response?.data?.message);
+    
 
        setError(
-      error.response?.data?.message ||
+       error.response?.data?.errors?.[0]  ||
       "Something went wrong. Please try again."
     );
     }

@@ -36,7 +36,7 @@ const SearchPage = () => {
         setUsers([]);
 
         setError(
-          err.response?.data?.message ||
+           error.response?.data?.errors?.[0]|| err.response?.data?.message ||
           "Unable to search users"
         );
       } finally {

@@ -55,7 +55,7 @@ const UpdatePassword = () => {
 
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to update password."
+      err.response?.data?.errors?.[0]|| err.response?.data?.message || "Failed to update password."
       );
     }
   };
