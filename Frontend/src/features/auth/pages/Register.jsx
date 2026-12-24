@@ -6,6 +6,7 @@ import { AuthContext } from "../context/auth.context.jsx";
 
 const Register = () => {
   const { user, register, loading } = useContext(AuthContext);
+  const [error, setError] = useState("");
   const navigation = useNavigate();
 
   const [userInfo, setUserInfo] = useState({
@@ -15,14 +16,20 @@ const Register = () => {
     password: "",
   });
 
+ 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+        setError("");
     try {
       const data = await register(userInfo);
      
       navigation("/login");
     } catch (error) {
-      console.log(error.response?.data?.message);
+       setError(
+      error.response?.data?.message ||
+      "Something went wrong. Please try again."
+    );
     }
   };
 
@@ -48,7 +55,7 @@ const Register = () => {
           
 
          
-          <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+          <form onSubmit={handleSubmit}    className="flex flex-col gap-2">
 
             <input
               type="email"
@@ -96,6 +103,7 @@ const Register = () => {
               type="password"
               name="password"
               placeholder="Password(must contain at least 8 characters)"
+              
               onChange={(e) =>
                 setUserInfo({
                   ...userInfo,
@@ -114,6 +122,12 @@ const Register = () => {
             <p className="text-center text-xs text-[#a1a1aa] leading-5 mb-2">
               By signing up, you agree to our Terms, Privacy Policy and Cookies Policy.
             </p>
+
+            {error && (
+  <p className="text-red-400 text-xs text-center">
+    {error}
+  </p>
+)}
 
             <button
               type="submit"

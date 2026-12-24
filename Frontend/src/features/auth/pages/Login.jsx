@@ -11,17 +11,23 @@ const Login = () => {
     email: "",
     password: "",
   });
+  const [error, setError] = useState("");
 
   const { user, login, loading } = useContext(AuthContext);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     try {
       const data = await login(userInfo);
       navigate("/feed");
     } catch (error) {
-      console.log(error.response?.data?.message);
+      setError(
+        
+        error.response?.data?.message ||
+        "Something went wrong. Please try again."
+      );
     }
   };
 
@@ -84,6 +90,12 @@ const Login = () => {
               required
               className="w-full bg-[#1c1c21] text-white placeholder:text-[#71717a] border border-[#35353b] rounded-md px-3 py-3 text-xs outline-none focus:border-[#6366f1] focus:ring-1 focus:ring-[#6366f1] transition-all"
             />
+
+            {error && (
+              <p className="text-red-400 text-xs text-center">
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
