@@ -144,7 +144,7 @@ const UpdatePassword = () => {
                    ...prev,
                   newPassword: e.target.value,
                    }))}
-                  placeholder="Enter new password"
+                  placeholder="Enter new password(min length 8)"
                   required
                   autoComplete="new-password"
                   className="w-full bg-[#1c1c21] border border-[#35353b] rounded-xl px-4 py-3 pr-12 text-white placeholder:text-[#71717a] outline-none focus:border-[#6366f1] focus:ring-1 focus:ring-[#6366f1] transition-all"

@@ -95,7 +95,7 @@ const Register = () => {
             <input
               type="password"
               name="password"
-              placeholder="Password"
+              placeholder="Password(must contain at least 8 characters)"
               onChange={(e) =>
                 setUserInfo({
                   ...userInfo,
